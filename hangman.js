@@ -172,5 +172,26 @@ function chooseLetter(letter) {
   render();
 }
 
-start();
 
+
+// ג2 - מערך מילים ובחירה אקראית בהתחלת משחק
+const words = [
+  "Apple",
+  "Banana",
+  "Orange",
+  "Lemon",
+  "Mango",
+  "Grape",
+  "Peach",
+  "Cherry",
+];
+
+function start() {
+  const randomIndex = Math.floor(Math.random() * words.length);
+  secretWord = words[randomIndex];
+  hiddenWord = "_".repeat(secretWord.length);
+  wrongGuesses = 0;
+  startDate = new Date();
+  render();
+}
+start();
