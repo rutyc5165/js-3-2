@@ -79,11 +79,13 @@ let secretWord = "Apple";
 let hiddenWord = "";
 let wrongGuesses = 0;
 let startDate = null;
+let guessedLetters = [];
 
 function start() {
   hiddenWord = "_".repeat(secretWord.length);
   wrongGuesses = 0;
   startDate = new Date();
+  guessedLetters = [];
   render();
 }
 
@@ -119,11 +121,11 @@ function formatDuration(totalSeconds) {
 
 function renderWord() {
   const spacedWord = hiddenWord.split("").join(" ");
-  document.body.innerHTML += `<p>${spacedWord}</p>`;
+  document.body.innerHTML += `<p class="word">${spacedWord}</p>`;
 }
 
 function renderImage() {
-  document.body.innerHTML += `<img src="images/${wrongGuesses}.svg" alt="שלב ${wrongGuesses}">`;
+  document.body.innerHTML += `<img class="gallows" src="images/${wrongGuesses}.svg" alt="שלב ${wrongGuesses}">`;
 }
 
 function renderKeyboard() {
@@ -132,7 +134,9 @@ function renderKeyboard() {
 
   for (let code = startCode; code <= endCode; code++) {
     const letter = String.fromCharCode(code);
-    document.body.innerHTML += `<button onclick="chooseLetter('${letter}')">${letter}</button>`;
+    const isGuessed = guessedLetters.includes(letter);
+    const disabledAttr = isGuessed ? "disabled" : "";
+    document.body.innerHTML += `<button class="key" onclick="chooseLetter('${letter}')" ${disabledAttr}>${letter}</button>`;
   }
 }
 
@@ -145,34 +149,40 @@ function render() {
     renderKeyboard();
   } else if (hiddenWord === secretWord) {
     const durationText = formatDuration(secondsFromDate(startDate));
-    document.body.innerHTML += `<h2>welcome! you cen do it </h2><p>your word is  : ${secretWord}</p><p>משך המשחק: ${durationText}</p>`;
+    document.body.innerHTML += `<h2 class="result win">welcome! you cen do it </h2><p>your word is  : ${secretWord}</p><p>משך המשחק: ${durationText}</p><button class="new-game" onclick="start()">משחק חדש</button>`;
   } else {
     const durationText = formatDuration(secondsFromDate(startDate));
-    document.body.innerHTML += `<h2>ooooooooops!</h2><p>your word is : ${secretWord}</p><p>משך המשחק: ${durationText}</p>`;
+    document.body.innerHTML += `<h2 class="result lose">ooooooooops!</h2><p>your word is : ${secretWord}</p><p>משך המשחק: ${durationText}</p><button class="new-game" onclick="start()">משחק חדש</button>`;
   }
 }
 
 function chooseLetter(letter) {
-  const lowerSecret = secretWord.toLowerCase();
   const lowerGuess = letter.toLowerCase();
 
+  if (guessedLetters.includes(lowerGuess)) {
+    return;
+  }
+  guessedLetters.push(lowerGuess);
+
+  const lowerSecret = secretWord.toLowerCase();
   if (!lowerSecret.includes(lowerGuess)) {
     wrongGuesses++;
     render();
     return;
   }
 
-  for (let i = 0; i < lowerSecret.length; i++) {
+  let updatedHidden = "";
+  for (let i = 0; i < secretWord.length; i++) {
     if (lowerSecret.charAt(i) === lowerGuess) {
-      const originalChar = secretWord.charAt(i);
-      hiddenWord = hiddenWord.slice(0, i) + originalChar + hiddenWord.slice(i + 1);
+      updatedHidden += secretWord.charAt(i);
+    } else {
+      updatedHidden += hiddenWord.charAt(i);
     }
   }
+  hiddenWord = updatedHidden;
 
   render();
 }
-
-
 
 // ג2 - מערך מילים ובחירה אקראית בהתחלת משחק
 const words = [
@@ -192,6 +202,8 @@ function start() {
   hiddenWord = "_".repeat(secretWord.length);
   wrongGuesses = 0;
   startDate = new Date();
+  guessedLetters = [];
   render();
 }
+
 start();
